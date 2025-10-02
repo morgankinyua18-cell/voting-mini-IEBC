@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Kenya Politician Voting</title>
+  <style>
+    body {
+      margin: 0;
+      padding: 0;
+      background: url('https://upload.wikimedia.org/wikipedia/commons/thumb/4/49/Flag_of_Kenya.svg/1920px-Flag_of_Kenya.svg.png') no-repeat center center fixed;
+      background-size: cover;
+      font-family: Arial, sans-serif;
+      color: white;
+      text-align: center;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    h1 {
+      font-family: "Times New Roman", serif;
+      font-size: 3.8em;
+      margin-top: 20px;
+      font-weight: bold;
+      color: #111;
+      text-shadow: 2px 2px 5px #fff,
+                   -2px -2px 3px rgba(255,0,0,0.7);
+      border-bottom: 4px solid #111;
+      display: inline-block;
+      padding-bottom: 10px;
+    }
+    .reminder { font-size: 1.3em; margin-top: 10px; font-style: italic; }
+    .candidates { flex: 1; display: flex; flex-wrap: wrap; justify-content: center; margin-top: 30px; }
+    .candidate {
+      margin: 15px; text-align: center; background: rgba(0,0,0,0.6);
+      padding: 15px; border-radius: 12px; width: 220px;
+    }
+    .candidate img { width: 200px; height: 200px; border-radius: 10px; cursor: pointer; }
+    button {
+      margin-top: 12px; padding: 12px 24px; font-size: 1.1em; font-weight: bold;
+      background: linear-gradient(145deg, #00c853, #00e676); color: #fff; border: none;
+      border-radius: 10px; cursor: pointer;
+    }
+    footer { background: rgba(0,0,0,0.7); color: #ddd; padding: 15px; font-size: 0.9em; }
+    footer span { font-weight: bold; }
+  </style>
+</head>
+<body>
+  <h1>
+    Vote for Your Favourite Politician<br>
+    Make Your Voice Count in Kenya!
+  </h1>
+  <p class="reminder">Click the picture or button below to cast your vote ✅</p>
+
+  <div class="candidates">
+    <div class="candidate">
+      <img src="https://i.ibb.co/h1T6bGHg/President-Ruto-Potrait-2022.jpg" onclick="vote('William Ruto')">
+      <p>William Ruto</p>
+      <p id="count-William Ruto">Votes: 0</p>
+      <button onclick="vote('William Ruto')">Vote</button>
+    </div>
+    <div class="candidate">
+      <img src="https://i.ibb.co/5DYNnFF/Fred-Matiangi-2013.jpg" onclick="vote('Fred Matiangi')">
+      <p>Fred Matiangi</p>
+      <p id="count-Fred Matiangi">Votes: 0</p>
+      <button onclick="vote('Fred Matiangi')">Vote</button>
+    </div>
+    <div class="candidate">
+      <img src="https://i.ibb.co/LzcrDYQt/RIGATHI-GACHAGUA-2-1.jpg" onclick="vote('Rigathi Gachagua')">
+      <p>Rigathi Gachagua</p>
+      <p id="count-Rigathi Gachagua">Votes: 0</p>
+      <button onclick="vote('Rigathi Gachagua')">Vote</button>
+    </div>
+    <div class="candidate">
+      <img src="https://i.ibb.co/359cJ7mM/16a235732bde4dc1.jpg" onclick="vote('Wajackoyah')">
+      <p>Wajackoyah</p>
+      <p id="count-Wajackoyah">Votes: 0</p>
+      <button onclick="vote('Wajackoyah')">Vote</button>
+    </div>
+    <div class="candidate">
+      <img src="https://i.ibb.co/HLK8vwrJ/Hon.webp" onclick="vote('Kalonzo Musyoka')">
+      <p>Kalonzo Musyoka</p>
+      <p id="count-Kalonzo Musyoka">Votes: 0</p>
+      <button onclick="vote('Kalonzo Musyoka')">Vote</button>
+    </div>
+  </div>
+
+  <footer>
+    &copy; <span id="year"></span> Morgan Softwares. All Rights Reserved.
+  </footer>
+
+  <!-- Firebase SDK -->
+  <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-database.js"></script>
+  <script>
+    // TODO: Replace with your Firebase config
+    const firebaseConfig = {
+      apiKey: "YOUR_API_KEY",
+      authDomain: "YOUR_PROJECT.firebaseapp.com",
+      databaseURL: "https://YOUR_PROJECT.firebaseio.com",
+      projectId: "YOUR_PROJECT",
+      storageBucket: "YOUR_PROJECT.appspot.com",
+      messagingSenderId: "XXXXXX",
+      appId: "XXXXXX"
+    };
+
+    const app = firebase.initializeApp(firebaseConfig);
+    const db = firebase.database();
+
+    const candidates = ["William Ruto","Fred Matiangi","Rigathi Gachagua","Wajackoyah","Kalonzo Musyoka"];
+
+    function vote(candidate) {
+      if(localStorage.getItem("hasVoted")) {
+        alert("You already voted!");
+        return;
+      }
+      localStorage.setItem("hasVoted", candidate);
+
+      const ref = db.ref("votes/" + candidate);
+      ref.transaction(count => (count || 0) + 1);
+      alert("👏👏👏 Thank you for voting for " + candidate + "!");
+    }
+
+    candidates.forEach(name => {
+      const ref = db.ref("votes/" + name);
+      ref.on("value", snapshot => {
+        document.getElementById("count-" + name).innerText = "Votes: " + (snapshot.val() || 0);
+      });
+    });
+
+    document.getElementById("year").textContent = new Date().getFullYear();
+  </script>
+</body>
+</html>
